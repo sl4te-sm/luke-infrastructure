@@ -11,3 +11,4 @@ k8s-secret.yaml
 cilium2.yaml
 secrets.yaml
 secret.yaml
+1password-credentials.json
