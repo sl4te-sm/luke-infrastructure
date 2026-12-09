@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registry
+  namespace: distribution
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: registry
+  template:
+    metadata:
+      labels:
+        app: registry
+    spec:
+      initContainers:
+      - name: generate-htpasswd
+        image: httpd:2.4-alpine
+        command:
+          - sh
+          - -c
+          - |
+            htpasswd -Bbn "$USERNAME" "$PASSWORD" > /auth/htpasswd
+        env:
+        - name: USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: registry-secret
+              key: username
+        - name: PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: registry-secret
+              key: password
+        volumeMounts:
+        - name: auth
+          mountPath: /auth
+      containers:
+      - name: registry
+        image: registry:3
+        ports:
+        - containerPort: 5000
+        env:
+        - name: REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY
+          value: /var/lib/registry
+        - name: REGISTRY_AUTH
+          value: htpasswd
+        - name: REGISTRY_AUTH_HTPASSWD_REALM
+          value: Registry Realm
+        - name: REGISTRY_AUTH_HTPASSWD_PATH
+          value: /auth/htpasswd
+        volumeMounts:
+        - name: registry-storage
+          mountPath: /var/lib/registry
+        - name: auth
+          mountPath: /auth
+          readOnly: true
+      volumes:
+      - name: auth
+        emptyDir: {}
+      - name: registry-storage
+        persistentVolumeClaim:
+          claimName: registry-data
