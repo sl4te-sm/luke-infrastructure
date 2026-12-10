@@ -13,8 +13,6 @@ spec:
       labels:
         app: first2apply
     spec:
-      imagePullSecrets:
-      - name: registry-secret
       containers:
       - name: first2apply
         image: registry.svc.house.luke-domain.com/first2apply:latest
