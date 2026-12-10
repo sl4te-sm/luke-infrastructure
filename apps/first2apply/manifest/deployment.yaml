@@ -13,6 +13,8 @@ spec:
       labels:
         app: first2apply
     spec:
+      imagePullSecrets:
+      - name: registry-secret
       containers:
       - name: first2apply
         image: registry.svc.house.luke-domain.com/first2apply:latest
@@ -24,7 +26,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: first2apply-secret
-              key: vnc_pw
+              key: password
         volumeMounts:
         - name: cache
           mountPath: /headless/.cache
