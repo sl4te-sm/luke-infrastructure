@@ -20,7 +20,9 @@ spec:
         image: registry.svc.house.luke-domain.com/first2apply:latest
         ports:
         - containerPort: 5901
+          name: vnc
         - containerPort: 6901
+          name: web
         env:
         - name: VNC_PW
           valueFrom:
