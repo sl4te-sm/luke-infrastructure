@@ -6,6 +6,8 @@ apps/pve-exporter/k8s-env.yaml
 apps/gitlab/k8s-secret.yaml
 apps/cilium/cilium.yaml
 talos/initial_config/
+talos/config_patch/registry-secret.yaml
+talos/config_patch/registry-tls.yaml
 proxy/certs/
 k8s-secret.yaml
 cilium2.yaml
