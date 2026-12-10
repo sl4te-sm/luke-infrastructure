@@ -1,0 +1,29 @@
+FROM consol/debian-xfce-vnc
+ENV REFRESHED_AT 2022-10-12
+ENV TZ=America/Chicago
+
+# Switch to root user to install additional software
+USER 0
+
+## Update and install additional software
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    curl \
+    git \
+    tzdata
+
+## Download deb for first2apply and install it
+RUN curl -L https://s3.eu-central-1.amazonaws.com/first2apply.com/releases/linux/x64/first2apply-latest.deb -o first2apply.deb && apt-get install -y ./first2apply.deb
+
+## Explicitly create home directory for default user
+RUN useradd -d /headless -m 1000 -s /bin/bash
+
+## Define XDG
+ENV XDG_CONFIG_HOME=/headless/.config
+ENV XDG_DATA_HOME=/headless/.local/share
+ENV XDG_CACHE_HOME=/headless/.cache
+
+RUN mkdir -p $XDG_CONFIG_HOME && mkdir -p $XDG_DATA_HOME && mkdir -p $XDG_CACHE_HOME && chown -R 1000:1000 /headless
+
+## switch back to default user
+USER 1000

@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: first2apply
+  namespace: first2apply
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: first2apply
+  template:
+    metadata:
+      labels:
+        app: first2apply
+    spec:
+      containers:
+      - name: first2apply
+        image: registry.svc.house.luke-domain.com/first2apply:latest
+        ports:
+        - containerPort: 5901
+        - containerPort: 6901
+        env:
+        - name: VNC_PW
+          valueFrom:
+            secretKeyRef:
+              name: first2apply-secret
+              key: vnc_pw
+        volumeMounts:
+        - name: cache
+          mountPath: /headless/.cache
+      volumes:
+      - name: cache
+        persistentVolumeClaim:
+          claimName: cache
