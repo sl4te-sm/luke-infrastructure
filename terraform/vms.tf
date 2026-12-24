@@ -5,10 +5,13 @@ resource "proxmox_virtual_environment_vm" "control_nodes" {
   tags        = ["terraform"]
   node_name   = var.proxmoxNodes[count.index]
   on_boot     = true
+  bios        = "ovmf"
+  vm_id       = var.controlNodeIds[count.index]
+  machine     = "q35"
 
   cpu {
     cores = 4
-    type  = "x86-64-v2-AES"
+    type  = "host"
   }
 
   memory {
@@ -20,58 +23,57 @@ resource "proxmox_virtual_environment_vm" "control_nodes" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge      = "vmbr0"
+    mac_address = var.controlNodeMacs[count.index]
+  }
+
+  efi_disk {
+    datastore_id      = "local-lvm"
+    type              = "4m"
+    pre_enrolled_keys = false
+    file_format       = "raw"
   }
 
   disk {
     datastore_id = "local-lvm"
-    file_id      = proxmox_virtual_environment_download_file.talos_nocloud_image[count.index].id
+    file_id      = proxmox_download_file.talos_nocloud_image[count.index].id
     file_format  = "raw"
     interface    = "virtio0"
     size         = 20
+    cache        = "none"
+    discard      = "on"
+    ssd          = false
   }
 
   operating_system {
     type = "l26" # Linux Kernel 2.6 - 5.X.
   }
 
-  initialization {
-    datastore_id = "local-lvm"
-    ip_config {
-      ipv4 {
-        address = var.controlNodeIps[count.index]
-        gateway = var.gatewayIp
-      }
-      ipv6 {
-        address = "dhcp"
-      }
-    }
-    dns {
-      domain  = var.domainName
-      servers = [var.gatewayIp]
-    }
-  }
 }
 
 resource "proxmox_virtual_environment_vm" "worker_nodes" {
-  depends_on  = [proxmox_virtual_environment_vm.control_nodes[0]]
   count       = length(var.workerNodes)
+  depends_on  = [proxmox_virtual_environment_vm.control_nodes[0]]
   name        = var.workerNodes[count.index]
   description = "Managed by Terraform"
   tags        = ["terraform"]
   node_name   = var.proxmoxNodes[count.index]
   on_boot     = true
   machine     = "q35"
+  bios        = "ovmf"
+  vm_id       = var.workerNodeIds[count.index]
 
   cpu {
     cores = 4
-    type  = "x86-64-v2-AES"
+    type  = "host"
     numa  = true
+    flags = ["+pdpe1gb"]
   }
 
   memory {
-    dedicated = 24576
-    hugepages = 2
+    dedicated      = 24576
+    hugepages      = 1024
+    keep_hugepages = true
   }
 
   agent {
@@ -79,15 +81,26 @@ resource "proxmox_virtual_environment_vm" "worker_nodes" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge      = "vmbr0"
+    mac_address = var.workerNodeMacs[count.index]
+  }
+
+  efi_disk {
+    datastore_id      = "local-lvm"
+    type              = "4m"
+    pre_enrolled_keys = false
+    file_format       = "raw"
   }
 
   disk {
     datastore_id = "local-lvm"
-    file_id      = proxmox_virtual_environment_download_file.talos_nocloud_image[count.index].id
+    file_id      = proxmox_download_file.talos_nocloud_image[count.index].id
     file_format  = "raw"
     interface    = "virtio0"
     size         = 20
+    cache        = "none"
+    discard      = "on"
+    ssd          = false
   }
 
   disk {
@@ -95,6 +108,9 @@ resource "proxmox_virtual_environment_vm" "worker_nodes" {
     interface    = "virtio1"
     file_format  = "raw"
     size         = 20
+    cache        = "none"
+    discard      = "on"
+    ssd          = false
   }
 
   operating_system {
@@ -103,25 +119,10 @@ resource "proxmox_virtual_environment_vm" "worker_nodes" {
 
   hostpci {
     device = "hostpci0"
-    id     = "0000:00:02.0"
+    id     = "0000:00:02"
     pcie   = true
     xvga   = true
+    rombar = true
   }
 
-  initialization {
-    datastore_id = "local-lvm"
-    ip_config {
-      ipv4 {
-        address = var.workerNodeIps[count.index]
-        gateway = var.gatewayIp
-      }
-      ipv6 {
-        address = "dhcp"
-      }
-    }
-    dns {
-      domain  = var.domainName
-      servers = [var.gatewayIp]
-    }
-  }
 }

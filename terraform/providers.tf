@@ -2,17 +2,17 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "~> 0.69.0"
+      version = "~> 0.120.0"
     }
 
     google = {
       source  = "hashicorp/google"
-      version = "~> 6.14.1"
+      version = "~> 8.10.0"
     }
 
-    talos = {
-      source  = "siderolabs/talos"
-      version = "~> 0.7.0"
+    onepassword = {
+      source  = "1Password/onepassword"
+      version = "~> 3.5.0"
     }
   }
 
@@ -21,7 +21,20 @@ terraform {
     prefix = "terraform/state"
   }
 
-  required_version = "~> 1.10.3"
+  required_version = "~> 1.11.5"
+}
+
+provider "onepassword" {
+  account = var.onePasswordAccount
+}
+
+data "onepassword_vault" "luke-infrastructure" {
+  name = var.onePasswordVaultName
+}
+
+data "onepassword_item" "proxmox_login" {
+  vault = data.onepassword_vault.luke-infrastructure.uuid
+  title = var.onePasswordProxmoxLoginItemTitle
 }
 
 provider "google" {
@@ -42,27 +55,7 @@ resource "google_storage_bucket" "stateBucket" {
 }
 
 provider "proxmox" {
-  endpoint = var.proxmoxEndpoint
-  username = var.proxmoxUsername
-  password = var.proxmoxPassword
-  insecure = false
-
-  ssh {
-    agent = true
-
-    node {
-      name    = var.proxmoxNodes[0]
-      address = "${var.proxmoxNodes[0]}.${var.domainName}"
-    }
-
-    node {
-      name    = var.proxmoxNodes[1]
-      address = "${var.proxmoxNodes[1]}.${var.domainName}"
-    }
-
-    node {
-      name    = var.proxmoxNodes[2]
-      address = "${var.proxmoxNodes[2]}.${var.domainName}"
-    }
-  }
+  endpoint  = data.onepassword_item.proxmox_login.url
+  api_token = "${data.onepassword_item.proxmox_login.username}=${data.onepassword_item.proxmox_login.password}"
+  insecure  = false
 }

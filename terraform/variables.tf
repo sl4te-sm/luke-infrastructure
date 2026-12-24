@@ -8,23 +8,6 @@ variable "stateBucketName" {
   description = "GCP bucket for remote state storage"
 }
 
-variable "proxmoxUsername" {
-  type        = string
-  sensitive   = true
-  description = "Proxmox cluster username"
-}
-
-variable "proxmoxPassword" {
-  type        = string
-  sensitive   = true
-  description = "Proxmox cluster password"
-}
-
-variable "proxmoxEndpoint" {
-  type        = string
-  description = "Proxmox cluster endpoint URL"
-}
-
 variable "bucketLocation" {
   type        = string
   description = "State bucket location"
@@ -60,9 +43,24 @@ variable "gatewayIp" {
   description = "Gateway IP address"
 }
 
-variable "publicKey" {
-  type        = string
-  description = "Public authentication key"
+variable "controlNodeMacs" {
+  type        = list(string)
+  description = "Kubernetes control node MAC addresses"
+}
+
+variable "workerNodeMacs" {
+  type        = list(string)
+  description = "Kubernetes worker node MAC addresses"
+}
+
+variable "controlNodeIds" {
+  type        = list(string)
+  description = "Kubernetes control node VM IDs"
+}
+
+variable "workerNodeIds" {
+  type        = list(string)
+  description = "Kubernetes worker node VM IDs"
 }
 
 variable "domainName" {
@@ -75,35 +73,49 @@ variable "dnsServerIp" {
   description = "DNS Server IP addresses"
 }
 
-variable "lxcContainers" {
+variable "proxyContainerHosts" {
   type        = list(string)
-  description = "LXC Container Hosts"
+  description = "Proxy LXC Container Hosts"
 }
 
-variable "lxcContainerIp" {
+variable "proxyContainerIps" {
   type        = list(string)
   description = "HAProxy Container IP Addresses"
 }
 
-variable "containerPassword" {
-  type        = string
-  sensitive   = true
-  description = "Container password"
-}
 
-variable "lxcImageUrl" {
+variable "proxyContainerImageUrl" {
   type        = string
   description = "Download URL for load balancer container image"
 }
 
-variable "lxcImageType" {
+variable "proxyContainerImageType" {
   type        = string
   description = "Load balancer container type"
   default     = "unmanaged"
 }
 
-variable "proxmoxExporterPassword" {
+variable "proxyContainerVmIds" {
+  type        = list(string)
+  description = "Proxy Container VM IDs"
+}
+
+variable "onePasswordAccount" {
   type        = string
-  sensitive   = true
-  description = "Password for proxmox exporter user"
+  description = "1Password account name"
+}
+
+variable "onePasswordVaultName" {
+  type        = string
+  description = "1Password vault name"
+}
+
+variable "onePasswordProxmoxLoginItemTitle" {
+  type        = string
+  description = "1Password item title for Proxmox login"
+}
+
+variable "proxyContainerMacAddresses" {
+  type        = list(string)
+  description = "Proxy container MAC addresses"
 }

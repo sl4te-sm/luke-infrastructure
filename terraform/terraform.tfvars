@@ -1,26 +1,28 @@
 stateBucketName = "luke-infrastructure-state"
 gcpProject      = "neural-orbit-361620"
+bucketLocation  = "us-central1"
 
 proxmoxNodes = [
-  "luke-vmtop-1",
-  "luke-vmtop-2",
-  "luke-vmtop-3"
+  "proxmox-1",
+  "proxmox-2",
+  "proxmox-3"
 ]
 
-lxcContainers = [
-  "luke-proxytop-1",
-  "luke-proxytop-2"
+proxyContainerHosts = [
+  "proxmox-2",
+  "proxmox-3"
 ]
 
-domainName      = "luke-domain.com"
-dnsServerIp     = ["172.16.20.254"]
-gatewayIp       = "172.16.20.254"
-proxmoxEndpoint = "https://proxmox.luke-domain.com"
-bucketLocation  = "us-central1"
+proxyContainerMacAddresses = ["BC:24:11:13:EA:57", "BC:24:11:B7:58:67"]
+
+domainName  = "house.luke-domain.com"
+dnsServerIp = ["172.16.20.254"]
+gatewayIp   = "172.16.20.254"
+
 controlNodes = [
-  "luke-controltop-1",
-  "luke-controltop-2",
-  "luke-controltop-3"
+  "kubecontrol-1",
+  "kubecontrol-2",
+  "kubecontrol-3"
 ]
 
 controlNodeIps = [
@@ -36,16 +38,41 @@ workerNodeIps = [
 ]
 
 workerNodes = [
-  "luke-kubetop-1",
-  "luke-kubetop-2",
-  "luke-kubetop-3"
+  "kuberunner-1",
+  "kuberunner-2",
+  "kuberunner-3"
 ]
 
-lxcContainerIp = [
+controlNodeMacs = [
+  "bc:24:11:23:45:42",
+  "bc:24:11:1c:d5:10",
+  "bc:24:11:84:d9:3c"
+]
+
+workerNodeMacs = [
+  "bc:24:11:a6:41:2f",
+  "bc:24:11:31:52:b7",
+  "bc:24:11:fa:34:15"
+]
+
+controlNodeIds = [
+  "102",
+  "103",
+  "104"
+]
+
+workerNodeIds = [
+  "105",
+  "106",
+  "107"
+]
+
+proxyContainerIps = [
   "172.16.20.40/24",
   "172.16.20.41/24"
 ]
 
-lxcImageUrl  = "http://download.proxmox.com/images/system/alpine-3.21-default_20241217_amd64.tar.xz"
-lxcImageType = "alpine"
-publicKey    = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPN4kOiyt9uHJAeE5CSlDe970yd8tTVherHD2LZ0c1uy"
+proxyContainerVmIds = ["101", "100"]
+
+proxyContainerImageUrl  = "http://download.proxmox.com/images/system/alpine-3.21-default_20241217_amd64.tar.xz"
+proxyContainerImageType = "alpine"
