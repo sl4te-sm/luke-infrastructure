@@ -13,6 +13,15 @@ spec:
       labels:
         app: first2apply
     spec:
+      affinity:
+        nodeaffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: target
+                operator: NotIn
+                values:
+                - monitoring
       containers:
       - name: first2apply
         image: registry.svc.house.luke-domain.com/first2apply:latest

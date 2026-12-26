@@ -1,0 +1,71 @@
+﻿---
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: openebs-triple-replica
+parameters:
+  protocol: nvmf
+  repl: "3"
+  encrypted: "true"
+provisioner: io.openebs.csi-mayastor
+allowVolumeExpansion: true
+
+---
+apiVersion: openebs.io/v1beta3
+kind: DiskPool
+metadata:
+  name: kuberunner-1-pool
+  namespace: openebs
+spec:
+  clusterSize: null
+  disks:
+  - uring:///dev/disk/by-path/virtio-pci-0000:06:0b.0
+  encryptionConfig:
+    source:
+      secret:
+        name: pool-encr-secret
+  maxExpansion: null
+  node: kuberunner-1
+  topology:
+    labelled:
+      topology-key: topology-value
+
+---
+apiVersion: openebs.io/v1beta3
+kind: DiskPool
+metadata:
+  name: kuberunner-2-pool
+  namespace: openebs
+spec:
+  clusterSize: null
+  disks:
+  - uring:///dev/disk/by-path/virtio-pci-0000:06:0b.0
+  encryptionConfig:
+    source:
+      secret:
+        name: pool-encr-secret
+  maxExpansion: null
+  node: kuberunner-2
+  topology:
+    labelled:
+      topology-key: topology-value
+
+---
+apiVersion: openebs.io/v1beta3
+kind: DiskPool
+metadata:
+  name: kuberunner-3-pool
+  namespace: openebs
+spec:
+  clusterSize: null
+  disks:
+  - uring:///dev/disk/by-path/virtio-pci-0000:06:0b.0
+  encryptionConfig:
+    source:
+      secret:
+        name: pool-encr-secret
+  maxExpansion: null
+  node: kuberunner-3
+  topology:
+    labelled:
+      topology-key: topology-value
