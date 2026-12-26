@@ -14,7 +14,7 @@ spec:
         app: first2apply
     spec:
       affinity:
-        nodeaffinity:
+        nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
             - matchExpressions:
